@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'application'
     id 'com.gradleup.shadow' version '8.3.11'
+    id 'maven-publish'
 }
 
 group = 'org.example'
@@ -39,3 +40,23 @@ shadowJar {
 
 tasks.jar { enabled = false }
 tasks.named('build') { dependsOn tasks.named('shadowJar') }
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = project.group
+            artifactId = 'todo-app'
+            version = project.version
+            artifact(tasks.shadowJar)
+        }
+    }
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/Antonchik22/MahankoAntonPZ2")
+            credentials {
+                username = project.findProperty("gpr.user") ?: System.getenv("GITHUB_ACTOR")
+                password = project.findProperty("gpr.key") ?: System.getenv("GITHUB_TOKEN")
+            }
+        }
+    }
+}
